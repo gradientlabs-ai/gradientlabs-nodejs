@@ -7,6 +7,32 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.0]
+
+### Removed
+
+- **Breaking**: `client.handOffTargets.getDefault()` and `.setDefault()`, with
+  `GetDefaultHandOffTargetParams` and `SetDefaultHandOffTargetParams`, following
+  the removal of `GET` and `PUT /hand-off-targets/default` from the API. They
+  have no replacement.
+
+### Changed
+
+- **Breaking**: `WorkspaceFile` now has `purposes`, `title` and `description`,
+  which the API always returns.
+- `client.handOffTargets.delete()` now deletes the target. Deleting one that is
+  already deleted succeeds.
+- `client.tools.list()` includes the MCP tools your company has switched on, and
+  `client.tools.get()` can read them.
+
+### Added
+
+- `purposes`, `title` and `description` on `CreateFileParams`, for uploading
+  agent media, and a `purpose` filter on `client.files.list()` and
+  `.listAll()`, with `FilePurpose` constants for `test_case` and `agent_media`.
+- `attachments` on the `agent.message` webhook event: the images the agent sends
+  with the message, typed as `AgentMessageAttachment`.
+
 ## [0.2.0]
 
 ### Removed
