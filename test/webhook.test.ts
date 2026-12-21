@@ -121,6 +121,33 @@ describe("WebhookVerifier.parse", () => {
     }
   });
 
+  it("returns the images on an agent message", () => {
+    const verifier = newVerifier();
+    const body = JSON.stringify({
+      id: "evt_2",
+      type: "agent.message",
+      sequence_number: 2,
+      timestamp: "2026-01-01T00:00:00Z",
+      data: {
+        conversation: { id: "conv_1", customer_id: "cust_1" },
+        body: "Press the reset button shown here.",
+        sequence: 1,
+        attachments: [{ type: "image", url: "https://files.example.com/reset-button.png" }],
+      },
+    });
+    const { event } = verifier.parse({
+      body,
+      headers: { "x-gradientlabs-signature": sign(body, SIGNING_KEY, FIXED_TS) },
+    });
+
+    expect(event.type).toBe("agent.message");
+    if (event.type === "agent.message") {
+      expect(event.data.attachments).toEqual([
+        { type: "image", url: "https://files.example.com/reset-button.png" },
+      ]);
+    }
+  });
+
   it("works with a Fetch-style Headers object", () => {
     const verifier = newVerifier();
     const signature = sign(agentMessageBody, SIGNING_KEY, FIXED_TS);

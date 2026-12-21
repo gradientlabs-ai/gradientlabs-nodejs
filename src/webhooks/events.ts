@@ -1,5 +1,5 @@
 import type { BackOfficeTask } from "../models/back-office-tasks.js";
-import type { CustomerSource } from "../models/enums.js";
+import type { AttachmentType, CustomerSource } from "../models/enums.js";
 
 /** The set of webhook event types currently delivered by Gradient Labs. */
 export const WebhookType = {
@@ -45,9 +45,19 @@ export interface ActionWebhookBackOfficeTask {
   id: string;
 }
 
+/** An image the agent sends with a message. */
+export interface AgentMessageAttachment {
+  /** The kind of attachment. Always "image". */
+  type: AttachmentType;
+  /** A fully qualified URL to download the image from. */
+  url: string;
+}
+
 export interface AgentMessageEvent {
   conversation: WebhookConversation;
   body: string;
+  /** Images the agent sends with the message. Omitted when the message has none. */
+  attachments?: AgentMessageAttachment[];
   total?: number;
   sequence?: number;
   intent?: string;

@@ -28,6 +28,7 @@ export {
   type WebhookConversation,
   type ActionWebhookConversation,
   type ActionWebhookBackOfficeTask,
+  type AgentMessageAttachment,
   type AgentMessageEvent,
   type ConversationHandOffEvent,
   type ConversationFinishedEvent,
