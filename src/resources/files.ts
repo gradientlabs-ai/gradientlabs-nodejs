@@ -33,13 +33,13 @@ export class Files {
     return this.http.request("POST", "files", { body: params, signal: config.signal });
   }
 
-  /** Retrieves one page of files, newest first. */
+  /** Retrieves one page of files, newest first, optionally only those with one purpose. */
   async list(
     params: ListFilesParams = {},
     config: RequestConfig = {},
   ): Promise<Page<WorkspaceFile>> {
     const rsp = await this.http.request<ListFilesResponse>("GET", "files", {
-      query: { cursor: params.cursor },
+      query: { cursor: params.cursor, purpose: params.purpose },
       signal: config.signal,
     });
     return { data: rsp.files, pageInfo: rsp.pagination };

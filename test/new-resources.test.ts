@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { GradientLabs, type FetchLike } from "../src/index.js";
+import { FilePurpose, GradientLabs, type FetchLike } from "../src/index.js";
 
 interface RecordedRequest {
   input: string;
@@ -48,6 +48,9 @@ const fileJson = {
   content_type: "image/png",
   size_bytes: 1024,
   created: "2026-01-01T00:00:00Z",
+  purposes: ["test_case"],
+  title: "",
+  description: "",
 };
 
 describe("customers", () => {
@@ -158,6 +161,68 @@ describe("files", () => {
     expect(page.pageInfo.next).toBe("c2");
     expect(record[0]!.method).toBe("GET");
     expect(record[0]!.input).toBe(`${BASE}/files?cursor=c1`);
+  });
+
+  it("creates agent media with a title and description", async () => {
+    const media = {
+      ...fileJson,
+      ref: "alerts-tab",
+      purposes: ["agent_media"],
+      title: "Where to find the Alerts tab",
+      description: "The Alerts tab in the mobile app.",
+    };
+    const { client, record } = setup(200, media);
+
+    const file = await client.files.create({
+      upload_id: "up_1",
+      file_name: "alerts-tab.png",
+      purposes: [FilePurpose.AgentMedia],
+      title: "Where to find the Alerts tab",
+      description: "The Alerts tab in the mobile app.",
+    });
+
+    expect(file.purposes).toEqual(["agent_media"]);
+    expect(file.title).toBe("Where to find the Alerts tab");
+    expect(JSON.parse(record[0]!.body!)).toEqual({
+      upload_id: "up_1",
+      file_name: "alerts-tab.png",
+      purposes: ["agent_media"],
+      title: "Where to find the Alerts tab",
+      description: "The Alerts tab in the mobile app.",
+    });
+  });
+
+  it("lists only files with one purpose", async () => {
+    const { client, record } = setup(200, { files: [fileJson], pagination: {} });
+
+    await client.files.list({ purpose: FilePurpose.AgentMedia });
+
+    expect(record[0]!.input).toBe(`${BASE}/files?purpose=agent_media`);
+  });
+
+  it("keeps the purpose filter while iterating all files", async () => {
+    const pages = [
+      { files: [fileJson], pagination: { next: "c2" } },
+      { files: [fileJson], pagination: {} },
+    ];
+    const inputs: string[] = [];
+    const fetch: FetchLike = (input) => {
+      inputs.push(input);
+      const body = pages[inputs.length - 1];
+      return Promise.resolve({ status: 200, text: () => Promise.resolve(JSON.stringify(body)) });
+    };
+    const client = new GradientLabs({ apiKey: "sk_test_123", fetch });
+
+    const files: unknown[] = [];
+    for await (const file of client.files.listAll({ purpose: "test_case" })) {
+      files.push(file);
+    }
+
+    expect(files).toHaveLength(2);
+    expect(inputs).toEqual([
+      `${BASE}/files?purpose=test_case`,
+      `${BASE}/files?cursor=c2&purpose=test_case`,
+    ]);
   });
 });
 
@@ -304,5 +369,30 @@ describe("changed fields", () => {
     });
     const ctx = await client.voice.getLatestCallContext("+14155551234");
     expect(ctx.live_handoff_url).toBe("https://example.com/live");
+  });
+});
+
+describe("tools", () => {
+  it("lists enabled MCP tools", async () => {
+    const mcp = { server_id: "mcpserver_1", external_tool_name: "lookup_order" };
+    const { client } = setup(200, {
+      tools: [
+        { id: "tool_1", name: "lookup", description: "Look up an order", parameters: [], mcp },
+      ],
+    });
+
+    const tools = await client.tools.list();
+
+    expect(tools[0]?.mcp).toEqual(mcp);
+  });
+});
+
+describe("hand-off targets", () => {
+  it("no longer has default target methods", () => {
+    const { client } = setup(200, undefined);
+    const targets = client.handOffTargets as unknown as Record<string, unknown>;
+
+    expect(targets.getDefault).toBeUndefined();
+    expect(targets.setDefault).toBeUndefined();
   });
 });

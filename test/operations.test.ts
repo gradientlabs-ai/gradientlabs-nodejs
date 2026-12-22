@@ -3,7 +3,9 @@ import { describe, expect, it } from "vitest";
 import { GradientLabs } from "../src/index.js";
 
 // Maps each public API contract operation id this library implements to its
-// method. `GET /spec.json` (operation id `Spec`) is deliberately not exposed.
+// method. The OpenAPI document downloads, `GET /spec.json` (operation id
+// `Spec`) and `GET /public-api.json` (operation id `PublicSpec`), are
+// deliberately not exposed.
 export const OPERATIONS: Record<string, string> = {
   ArticleUpsert: "articles.upsert",
   ArticleSetUsageStatus: "articles.setUsageStatus",
@@ -32,8 +34,6 @@ export const OPERATIONS: Record<string, string> = {
   HandOffTargetDelete: "handOffTargets.delete",
   ListHandOffTargets: "handOffTargets.list",
   HandOffTargetUpsert: "handOffTargets.upsert",
-  GetDefaultHandOffTarget: "handOffTargets.getDefault",
-  SetDefaultHandOffTarget: "handOffTargets.setDefault",
   IPAddressList: "ipAddresses.list",
   KnowledgeBaseList: "knowledgeBases.list",
   KnowledgeBaseCreate: "knowledgeBases.create",

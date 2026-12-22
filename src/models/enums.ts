@@ -286,6 +286,12 @@ export type ToolParameterTransferMode =
   | (typeof ToolParameterTransferMode)[keyof typeof ToolParameterTransferMode]
   | (string & {});
 
+export const FilePurpose = {
+  TestCase: "test_case",
+  AgentMedia: "agent_media",
+} as const;
+export type FilePurpose = (typeof FilePurpose)[keyof typeof FilePurpose] | (string & {});
+
 export const TrafficGroupTargetType = {
   Procedure: "procedure",
 } as const;
